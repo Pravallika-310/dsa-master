@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Master Roadmap — Placement Prep Dashboard</title>
+<meta name="description" content="Track, revise and master ~400 curated LeetCode problems for software engineering placements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f7cff"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ============ AUTH LOADING ============ -->
+<div class="auth-loading" id="authLoading">
+  <div class="spinner"></div>
+  <span>Loading your account...</span>
+</div>
+
+<!-- ============ AUTH SCREEN (login / register) ============ -->
+<div class="auth-screen hidden" id="authScreen">
+  <div class="auth-card glass">
+    <div class="brand" style="justify-content:center;margin-bottom:22px;">
+      <div class="brand-mark">DM</div>
+      <div class="brand-name">DSA Master<span>Roadmap</span></div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" type="button" id="tabLogin">Log In</button>
+      <button class="auth-tab" type="button" id="tabRegister">Register</button>
+    </div>
+
+    <form class="auth-form" id="loginForm">
+      <label class="auth-label" for="loginEmail">Email</label>
+      <input class="auth-input" type="email" id="loginEmail" required autocomplete="email" placeholder="you@example.com">
+      <label class="auth-label" for="loginPassword">Password</label>
+      <input class="auth-input" type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••">
+      <div class="auth-error" id="loginError"></div>
+      <button class="btn btn-primary" type="submit" id="loginSubmit" style="width:100%;justify-content:center;margin-top:6px;">Log In</button>
+    </form>
+
+    <form class="auth-form" id="registerForm" style="display:none;">
+      <label class="auth-label" for="registerEmail">Email</label>
+      <input class="auth-input" type="email" id="registerEmail" required autocomplete="email" placeholder="you@example.com">
+      <label class="auth-label" for="registerPassword">Password</label>
+      <input class="auth-input" type="password" id="registerPassword" required autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+      <label class="auth-label" for="registerPassword2">Confirm Password</label>
+      <input class="auth-input" type="password" id="registerPassword2" required autocomplete="new-password" minlength="6" placeholder="Repeat password">
+      <div class="auth-error" id="registerError"></div>
+      <button class="btn btn-primary" type="submit" id="registerSubmit" style="width:100%;justify-content:center;margin-top:6px;">Create Account</button>
+    </form>
+
+    <p class="auth-hint">Your progress is saved to your account and stays private — sign in from any device to pick up right where you left off.</p>
+  </div>
+</div>
+
+<div class="app-shell hidden" id="appShell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">DM</div>
+      <div class="brand-name">DSA Master<span>Roadmap</span></div>
+    </div>
+
+    <nav class="nav-list">
+      <a href="#" class="nav-item active" data-view="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        Home
+      </a>
+      <a href="#" class="nav-item" data-view="roadmap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a1 1 0 0 1 1-1h14"/><path d="M4 12h16M4 19h16"/></svg>
+        Roadmap
+      </a>
+      <a href="#" class="nav-item" data-view="problems">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>
+        Problems
+        <span class="nav-badge" id="navProblemCount">399</span>
+      </a>
+      <a href="#" class="nav-item" data-view="statistics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
+        Statistics
+      </a>
+      <a href="#" class="nav-item" data-view="revision">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        Revision
+      </a>
+      <a href="#" class="nav-item" data-view="calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        Calendar
+      </a>
+      <a href="#" class="nav-item" data-view="achievements">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M9 13.5 7 22l5-3 5 3-2-8.5"/></svg>
+        Achievements
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip" id="userChip">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-email" id="userEmail">—</div>
+      </div>
+      <div class="mini-progress">
+        <div class="mini-progress-label"><span>Overall</span><span id="sidebarPct">0%</span></div>
+        <div class="mini-bar"><div class="mini-bar-fill" id="sidebarBarFill"></div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="sidebarThemeBtn" style="justify-content:center;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        Toggle Theme
+      </button>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" style="justify-content:center;color:var(--hard);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Log Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN COLUMN ============ -->
+  <div class="main-col">
+
+    <header class="topbar">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <div class="page-title" id="pageTitle">Welcome back 👋</div>
+        <div class="page-sub" id="pageSub">Let's crush today's goal.</div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search #, title, company, pattern...">
+      </div>
+      <button class="icon-btn" id="themeToggle" title="Toggle dark/light">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+    </header>
+
+    <main class="page-content">
+
+      <!-- ============================================================ HOME ============================================================ -->
+      <section class="view active" id="view-home">
+
+        <div class="hero-row">
+          <div class="welcome-card glass">
+            <div class="eyebrow">Placement Prep · Day Streak Active</div>
+            <div class="welcome-title">Master <span class="grad-text">400 Problems.</span><br>Land the Offer.</div>
+            <div class="welcome-quote" id="motivQuote">"Success is the sum of small efforts repeated day in and day out."</div>
+            <div class="welcome-actions">
+              <button class="btn btn-primary" data-goto="problems">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                Continue Solving
+              </button>
+              <button class="btn btn-ghost" data-goto="roadmap">View Roadmap</button>
+            </div>
+          </div>
+
+          <div class="ring-card glass">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 160 160">
+                <circle class="ring-bg" cx="80" cy="80" r="68"></circle>
+                <circle class="ring-fill" id="homeRing" cx="80" cy="80" r="68" stroke-dasharray="427" stroke-dashoffset="427"></circle>
+              </svg>
+              <div class="ring-center">
+                <div class="ring-percent" id="ringPercentText">0%</div>
+                <div class="ring-label">Complete</div>
+              </div>
+            </div>
+            <div class="ring-meta">
+              <div class="ring-meta-item"><span class="dot" style="background:var(--easy)"></span> Easy&nbsp;<b id="homeEasyCount">0</b></div>
+              <div class="ring-meta-item"><span class="dot" style="background:var(--medium)"></span> Medium&nbsp;<b id="homeMediumCount">0</b></div>
+              <div class="ring-meta-item"><span class="dot" style="background:var(--hard)"></span> Hard&nbsp;<b id="homeHardCount">0</b></div>
+              <div class="ring-meta-item"><span class="dot" style="background:var(--accent-blue-2)"></span> Total&nbsp;<b id="homeSolvedTotal">0</b>/399</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-4 stat-cards">
+          <div class="card stat-card">
+            <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="stat-number" id="statSolved">0</div>
+            <div class="stat-label">Problems Solved</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+            <div class="stat-number" id="statRemaining">399</div>
+            <div class="stat-label">Remaining</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2s-6 6.5-6 11a6 6 0 0 0 12 0c0-4.5-6-11-6-11Z"/></svg></div>
+            <div class="stat-number" id="statStreak">0</div>
+            <div class="stat-label">Current Streak (days)</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg></div>
+            <div class="stat-number" id="statLongest">0</div>
+            <div class="stat-label">Longest Streak (days)</div>
+          </div>
+        </div>
+
+        <div class="goal-row">
+          <div class="card goal-card">
+            <div class="goal-head"><h4>Today's Goal</h4><span id="todayGoalText">0/3</span></div>
+            <div class="bar-track"><div class="bar-fill" id="todayGoalBar"></div></div>
+          </div>
+          <div class="card goal-card">
+            <div class="goal-head"><h4>Weekly Goal</h4><span id="weekGoalText">0/15</span></div>
+            <div class="bar-track"><div class="bar-fill" id="weekGoalBar"></div></div>
+          </div>
+          <div class="card goal-card">
+            <div class="goal-head"><h4>Overall Progress</h4><span id="overallGoalText">0%</span></div>
+            <div class="bar-track"><div class="bar-fill" id="overallGoalBar"></div></div>
+          </div>
+        </div>
+
+        <div class="section-heading"><h3>Continue where you left off</h3><button class="link-btn" data-goto="problems">See all →</button></div>
+        <div class="problem-list" id="homeRecentList"></div>
+
+      </section>
+
+      <!-- ============================================================ ROADMAP ============================================================ -->
+      <section class="view" id="view-roadmap">
+        <div class="section-heading" style="margin-top:0"><h3>18-Stage Learning Path</h3><span style="font-size:12px;color:var(--text-low)">Complete each stage to unlock the next</span></div>
+        <div class="stage-track" id="stageTrack"></div>
+      </section>
+
+      <!-- ============================================================ PROBLEMS ============================================================ -->
+      <section class="view" id="view-problems">
+        <div class="filter-bar">
+          <select class="select-chip" id="filterTopic"><option value="">All Topics</option></select>
+          <select class="select-chip" id="filterDifficulty"><option value="">All Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+          <select class="select-chip" id="filterPriority"><option value="">All Priority</option><option>Must Do</option><option>Important</option><option>Optional</option></select>
+          <select class="select-chip" id="filterCompany"><option value="">All Companies</option></select>
+          <button class="filter-toggle" data-status="all">All</button>
+          <button class="filter-toggle" data-status="solved">✓ Solved</button>
+          <button class="filter-toggle" data-status="unsolved">Unsolved</button>
+          <button class="filter-toggle" data-status="favorite">★ Favorites</button>
+          <button class="filter-toggle" data-status="revision">↻ Revision</button>
+          <span class="results-count" id="resultsCount">399 problems</span>
+        </div>
+        <div class="problem-list" id="problemList"></div>
+      </section>
+
+      <!-- ============================================================ STATISTICS ============================================================ -->
+      <section class="view" id="view-statistics">
+        <div class="grid grid-2" style="margin-bottom:18px;">
+          <div class="card chart-card">
+            <h4>Difficulty Breakdown</h4>
+            <canvas id="pieDifficulty" width="320" height="220"></canvas>
+            <div class="legend-row" id="pieLegend"></div>
+          </div>
+          <div class="card chart-card">
+            <h4>Weekly Progress <span style="font-size:11px;font-weight:600;color:var(--text-low)">last 8 weeks</span></h4>
+            <canvas id="barWeekly" width="320" height="220"></canvas>
+          </div>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:18px;">
+          <div class="card chart-card">
+            <h4>Topic Completion</h4>
+            <div id="topicBars"></div>
+          </div>
+          <div class="card chart-card">
+            <h4>Company-wise Completion</h4>
+            <div id="companyBars"></div>
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <div class="card stat-card"><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></div><div class="stat-number" id="statAvgSpeed">0</div><div class="stat-label">Avg problems / active day</div></div>
+          <div class="card stat-card"><div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a1 1 0 0 1 1-1h14"/><path d="M4 12h16M4 19h16"/></svg></div><div class="stat-number" id="statMonthCount">0</div><div class="stat-label">Solved this month</div></div>
+          <div class="card stat-card"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div><div class="stat-number" id="statTimeInvested">0h</div><div class="stat-label">Estimated time invested</div></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ REVISION ============================================================ -->
+      <section class="view" id="view-revision">
+        <div class="grid grid-2" style="margin-bottom:8px;">
+          <div>
+            <div class="section-heading" style="margin-top:0"><h3>★ Favorites</h3></div>
+            <div class="problem-list" id="favList"></div>
+          </div>
+          <div>
+            <div class="section-heading" style="margin-top:0"><h3>↻ Marked for Revision</h3></div>
+            <div class="problem-list" id="revList"></div>
+          </div>
+        </div>
+        <div class="section-heading"><h3>Recently Solved</h3></div>
+        <div class="problem-list" id="recentSolvedList" style="margin-bottom:10px;"></div>
+        <div class="section-heading"><h3>Weak Topics <span style="font-size:11px;color:var(--text-low);font-weight:600;">below 40% completion</span></h3></div>
+        <div id="weakTopicsList"></div>
+      </section>
+
+      <!-- ============================================================ CALENDAR ============================================================ -->
+      <section class="view" id="view-calendar">
+        <div class="streak-cards">
+          <div class="card streak-card"><div class="streak-flame">🔥</div><div><div class="streak-num" id="calStreak">0</div><div class="streak-label">Current Streak</div></div></div>
+          <div class="card streak-card"><div class="streak-flame">🏆</div><div><div class="streak-num" id="calLongest">0</div><div class="streak-label">Longest Streak</div></div></div>
+        </div>
+        <div class="card calendar-wrap">
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ ACHIEVEMENTS ============================================================ -->
+      <section class="view" id="view-achievements">
+        <div class="section-heading" style="margin-top:0"><h3>Badges</h3><span id="badgeCount" style="font-size:12px;color:var(--text-low)">0/11 unlocked</span></div>
+        <div class="grid grid-4" id="badgeGrid"></div>
+
+        <div class="section-heading"><h3>Export / Import Data</h3></div>
+        <div class="card" style="padding:20px;">
+          <p style="font-size:12.5px;color:var(--text-mid);margin-bottom:14px;">Your progress is saved automatically to your account and synced across devices. Use these tools for local backups or to move data between accounts.</p>
+          <div class="io-bar">
+            <button class="btn btn-ghost btn-sm" id="exportJson">Export JSON</button>
+            <button class="btn btn-ghost btn-sm" id="exportCsv">Export CSV</button>
+            <button class="btn btn-ghost btn-sm" id="exportPdf">Export PDF Report</button>
+            <button class="btn btn-ghost btn-sm" id="importBtn">Import Progress</button>
+            <input type="file" id="importFile" accept="application/json" style="display:none">
+            <button class="btn btn-ghost btn-sm" id="resetBtn" style="color:var(--hard);">Reset All Progress</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ NOTES MODAL ============ -->
+<div class="modal-overlay" id="notesModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalProblemTitle">Problem Title</h3>
+        <p id="modalProblemMeta">#0 · Topic · Difficulty</p>
+      </div>
+      <button class="modal-close icon-btn" id="closeModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <textarea class="note-area" id="noteTextarea" placeholder="Approach, mistakes, time complexity, space complexity, key observations..."></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="cancelNote">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="saveNote">Save Notes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Saved</span>
+</div>
+
+<script src="supabase-client.js"></script>
+<script src="data.js"></script>
+<script src="script.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
